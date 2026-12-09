@@ -404,7 +404,7 @@ function stopPageSound(release = 0.4) {
 
 /* Lautstärke eines Dauergeräuschs: Grundwert × Eigenart des Klangs × Einstellung.
    Der Wind liegt im Bereich der Sprache und wird deshalb deutlich leiser gemischt. */
-const AMBIENT_SCALE = { "syn-wind": 0.3 };
+const AMBIENT_SCALE = { "syn-wind": 0.3, regen: 0.45, wellen: 0.6 };
 const AMBIENT_LEVEL = { aus: 0, leise: 0.5, normal: 1, laut: 1.6 };
 
 function ambientVolume(name) {
