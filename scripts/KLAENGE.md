@@ -38,7 +38,7 @@ Meldet Piper „Error processing file … phontab“, liegt der Ordner zu tief. 
 an einen kurzen Ort kopieren und angeben:
 
 ```bash
-cp -R venv/lib/python3.*/site-packages/piper/espeak-ng-data /tmp/
+cp -R venv/lib/python3.*/site-packages/piper_tts/espeak-ng-data /tmp/
 ESPEAK_DATA_DIR=/tmp/espeak-ng-data ./venv/bin/python scripts/stimme.py . de_DE-thorsten-high.onnx 1.15
 ```
 
