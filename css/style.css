@@ -1509,3 +1509,16 @@ details.hint summary {
 .privacy a {
   color: var(--accent);
 }
+
+/* ---------- Weihnachten ---------- */
+.xmas-pop { animation: xmas-pop .5s cubic-bezier(.2,1.6,.4,1); transform-box: fill-box; transform-origin: center; }
+@keyframes xmas-pop { from { transform: scale(0); } to { transform: scale(1); } }
+.xmas-light { animation: xmas-twinkle 2.6s ease-in-out infinite; }
+@keyframes xmas-twinkle { 50% { opacity: .7; } }
+.xmas-flame { animation: xmas-flicker 1.3s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 80%; }
+@keyframes xmas-flicker { 30% { transform: scale(1.04, .95) rotate(2deg); } 65% { transform: scale(.96, 1.06) rotate(-2deg); } }
+.xmas-room { transition: opacity 1.2s; }
+.xmas-shake { animation: xmas-shake .7s ease-in-out; transform-origin: 50% 80%; }
+@keyframes xmas-shake { 20% { transform: rotate(-6deg); } 45% { transform: rotate(5deg); } 70% { transform: rotate(-3deg); } }
+.calm .xmas-light, .calm .xmas-flame { animation-duration: 4s; }
+.calm .xmas-shake { animation: none; }

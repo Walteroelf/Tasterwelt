@@ -118,7 +118,8 @@ async function renderHome() {
   const revealCards = document.getElementById("revealCards");
   const buildCards = document.getElementById("buildCards");
   const effectCards = document.getElementById("effectCards");
-  [storyCards, revealCards, buildCards, effectCards].forEach(el => { el.innerHTML = ""; });
+  const xmasCards = document.getElementById("xmasCards");
+  [storyCards, revealCards, buildCards, effectCards, xmasCards].forEach(el => { el.innerHTML = ""; });
 
   collections.forEach(collection => {
     storyCards.appendChild(makeCard({
@@ -144,6 +145,15 @@ async function renderHome() {
       title: variant.name,
       note: variant.note,
       onClick: () => startGame(createBuildGame(variant.id), { title: variant.name, kind: "Aufbauen" })
+    }));
+  });
+
+  WEIHNACHTS_VARIANTS.forEach(variant => {
+    xmasCards.appendChild(makeCard({
+      thumbPage: { svg: variant.svg },
+      title: variant.name,
+      note: variant.note,
+      onClick: () => startGame(createXmasGame(variant.id), { title: variant.name, kind: "Weihnachten" })
     }));
   });
 
