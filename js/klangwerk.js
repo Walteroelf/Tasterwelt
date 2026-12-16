@@ -166,6 +166,15 @@ function buildSynth(ctx) {
     }
   });
 
+  /* dreimal an eine Holztür klopfen */
+  buffers["syn-klopfen"] = make(1.2, data => {
+    [0, 0.32, 0.64].forEach(delay => {
+      ring(data, 180, 1, 0.05, 0.002, delay);
+      ring(data, 420, 0.5, 0.025, 0.002, delay);
+      ring(data, 900, 0.2, 0.012, 0.001, delay);
+    });
+  });
+
   buffers["syn-wind"] = wind();
   buffers["syn-schale"] = bowl(196);
   [523.25, 587.33, 659.25, 783.99].forEach((f, i) => { buffers["syn-glocke-" + (i + 1)] = bell(f); });

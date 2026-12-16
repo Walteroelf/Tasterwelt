@@ -125,6 +125,35 @@ const BUILTIN_COLLECTIONS = [
     ])
   },
   {
+    id: "licht",
+    builtin: true,
+    storyOnly: true,
+    name: "Das verlorene Licht",
+    pages: builtinPages([
+      ["licht_dunkel", "Am Abend vor Weihnachten ging im ganzen Dorf plötzlich das Licht aus.", "syn-wind", true],
+      ["licht_dunkel", "Alle Fenster waren schwarz, und kein einziger Stern war zu sehen."],
+      ["licht_laterne", "Mara suchte im Schrank und fand eine alte Laterne."],
+      ["licht_laterne", "Doch die Laterne war leer und kalt.", "glas-2"],
+      ["licht_laterne", "„Dann suche ich mir eben ein Licht“, sagte Mara und zog los.", "tuer"],
+      ["licht_tuer", "An der ersten Tür klopfte sie dreimal.", "syn-klopfen"],
+      ["licht_tuer", "Die Bäckerin öffnete und schenkte ihr eine dicke Kerze."],
+      ["licht_tuer", "An der zweiten Tür wohnte der Schmied.", "syn-klopfen"],
+      ["licht_tuer", "Er gab ihr ein Streichholz und sagte: „Nimm es, es ist mein letztes.“"],
+      ["licht_tuer", "An der dritten Tür sang ein kleiner Junge ganz leise ein Lied.", "syn-glocke-3"],
+      ["licht_tuer", "Er brachte es Mara bei, damit sie keine Angst haben musste."],
+      ["licht_tuer", "Nun zündete sie die Kerze an, und die Laterne leuchtete warm.", "glitzer"],
+      ["licht_mann", "Auf dem Heimweg sah Mara einen alten Mann, der allein im Dunkeln saß.", "syn-wind", true],
+      ["licht_mann", "Sie wollte schnell weitergehen, denn die Kerze war schon klein."],
+      ["licht_mann", "Dann blieb sie stehen und setzte sich neben ihn."],
+      ["licht_mann", "„Mein Licht reicht auch für zwei“, sagte sie.", "syn-schale"],
+      ["licht_mann", "Da lächelte der Mann, holte seine eigene Kerze hervor und zündete sie an ihrer an.", "glitzer"],
+      ["licht_fest", "Von Haus zu Haus wanderte nun das Licht, von Kerze zu Kerze.", "syn-glocke-1"],
+      ["licht_fest", "Bald leuchtete das Dorf heller als je zuvor.", "glitzer"],
+      ["licht_fest", "Alle kamen auf den Platz und sangen das Lied des Jungen.", "applaus"],
+      ["licht_fest", "Geteiltes Licht wird nicht weniger."]
+    ])
+  },
+  {
     id: "meer",
     builtin: true,
     name: "Ein Tag am Meer",

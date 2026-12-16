@@ -6,7 +6,7 @@
   und bei jeder neuen Version erhöht werden – dann lädt der Browser die neue Fassung.
 */
 
-const VERSION = "21";
+const VERSION = "22";
 const APP_CACHE = "tasterwelt-app-" + VERSION;
 const MEDIA_CACHE = "tasterwelt-medien";
 
@@ -31,6 +31,7 @@ const APP_FILES = [
   "css/style.css?v=" + VERSION,
   "js/db.js?v=" + VERSION,
   "js/illustrations.js?v=" + VERSION,
+  "js/bilder_licht.js?v=" + VERSION,
   "js/content.js?v=" + VERSION,
   "js/theme.js?v=" + VERSION,
   "js/klang.js?v=" + VERSION,

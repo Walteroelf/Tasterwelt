@@ -43,6 +43,9 @@ STYLES = [
     (r"^„Ich bin Mara|Mara trat näher", {"tempo": 1.0, "pitch": 0.5, "var": 1.1}),                                                               # Mara
     (r"^Auf einem Thron aus Eis|^Die Menschen lachten", {"tempo": 1.12, "pitch": -0.5, "var": 1.0}),
     (r"^Da zersprang das Eis|^Plötzlich flackerte", {"tempo": 0.93, "pitch": 0.5, "var": 1.15}),                                                 # Spannung: etwas schneller
+    # Das verlorene Licht
+    (r"^„Mein Licht reicht|^Dann blieb sie stehen|^Geteiltes Licht", {"tempo": 1.18, "pitch": -0.5, "var": 0.9}),
+    (r"^„Dann suche ich|plötzlich das Licht aus|^Von Haus zu Haus|heller als je zuvor", {"tempo": 0.95, "pitch": 0.5, "var": 1.15}),
     # Der Fischer und seine Frau
     (r"^„(Lieber Fischer|Ich bin kein gewöhnlicher Fisch|Geh nur heim|Sie hat es schon|Geh nur heim\. Sie sitzt)|Der Butt sprach|Was will sie denn|Der Butt kam und fragte", {"tempo": 1.18, "pitch": -3.5, "var": 0.9}),   # Butt: tief, geheimnisvoll
     (r"^„(Und du hast dir nichts|Geh sofort zurück|Das Haus ist zu klein)|Ich will ein Schloss|Seine Frau Ilsebill|Hast du heute nichts", {"tempo": 0.92, "pitch": 2.5, "var": 1.2}),  # Ilsebill: schrill, fordernd
