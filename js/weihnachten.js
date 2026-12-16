@@ -3,6 +3,7 @@
 
   - Baum schmücken: jeder Druck hängt Schmuck an die Tanne, am Ende gehen die Lichter an
   - Adventskranz:   jeder Druck zündet eine Kerze an (immer vier Drücke)
+  - Geschenk:       Schleife ab, Papier weg, Deckel auf – drinnen wartet eine Überraschung
   - Schneekugel:    jeder Druck schüttelt die Kugel, dazu eine Spieluhr („Stille Nacht“, gemeinfrei)
 
   Baum und Kranz bleiben am Ende stehen; der nächste Druck beginnt von vorn.
@@ -13,12 +14,14 @@ Object.assign(ILL, {
   xmas_baum: '<svg viewBox="0 0 400 300"><rect x="187" y="236" width="26" height="30" style="fill:#7a5234"/><path d="M200 40 L262 122 L232 122 L290 188 L252 188 L314 244 L86 244 L148 188 L110 188 L168 122 L138 122 Z" style="fill:#2f7d4f"/><circle cx="180" cy="140" r="11" style="fill:#d64541"/><circle cx="232" cy="196" r="11" style="fill:#f2b134"/><circle cx="160" cy="214" r="11" style="fill:#4a90d9"/><path d="M200 16 L207 34 L226 35 L211 47 L216 65 L200 55 L184 65 L189 47 L174 35 L193 34 Z" style="fill:#ffd54a"/></svg>',
   xmas_kranz: '<svg viewBox="0 0 400 300"><ellipse cx="200" cy="220" rx="140" ry="42" style="fill:none;stroke:#2f7d4f;stroke-width:36"/>' +
     [[105, 130], [165, 160], [235, 160], [295, 130]].map(([x, y]) => `<rect x="${x - 13}" y="${y}" width="26" height="70" rx="4" style="fill:#c0392b"/><ellipse cx="${x}" cy="${y - 18}" rx="9" ry="17" style="fill:#ffb52e"/>`).join("") + '</svg>',
+  xmas_geschenk: '<svg viewBox="0 0 400 300"><rect x="110" y="130" width="180" height="140" style="fill:#c0392b"/><rect x="98" y="100" width="204" height="38" rx="4" style="fill:#d64541"/><rect x="184" y="100" width="32" height="170" style="fill:#f2b134"/><path d="M200 100 C150 40 110 90 200 100 C290 90 250 40 200 100 Z" style="fill:#f2b134"/></svg>',
   xmas_kugel: '<svg viewBox="0 0 400 300"><circle cx="200" cy="132" r="112" style="fill:#2c4a6e"/><path d="M200 80 L236 140 L218 140 L250 196 L150 196 L182 140 L164 140 Z" style="fill:#2f7d4f"/><path d="M96 190 Q200 160 304 190 Q270 244 200 244 Q130 244 96 190 Z" style="fill:#f4f7fb"/><circle cx="140" cy="90" r="6" style="fill:#fff"/><circle cx="262" cy="70" r="5" style="fill:#fff"/><circle cx="270" cy="136" r="4" style="fill:#fff"/><path d="M128 232 L272 232 L292 280 L108 280 Z" style="fill:#8a5a3b"/></svg>'
 });
 
 const WEIHNACHTS_VARIANTS = [
   { id: "baum", name: "Baum schmücken", note: "Kugeln und Lichter", svg: "xmas_baum" },
   { id: "kranz", name: "Adventskranz", note: "vier Kerzen", svg: "xmas_kranz" },
+  { id: "geschenk", name: "Geschenk auspacken", note: "drei Drücke", svg: "xmas_geschenk" },
   { id: "kugel", name: "Schneekugel", note: "mit Spieluhr", svg: "xmas_kugel" }
 ];
 
@@ -122,6 +125,72 @@ function createXmasGame(variant) {
     later(() => { busy = false; }, 2500);
   }
 
+  /* ---------- Geschenk ---------- */
+
+  const SURPRISES = [
+    // Teddybär
+    `<circle cx="168" cy="96" r="18"/><circle cx="232" cy="96" r="18"/><circle cx="200" cy="125" r="45"/><ellipse cx="200" cy="200" rx="50" ry="52"/>
+     <ellipse cx="200" cy="140" rx="22" ry="17" style="fill:#e8c9a0"/><circle cx="184" cy="114" r="5" style="fill:#222"/><circle cx="216" cy="114" r="5" style="fill:#222"/><circle cx="200" cy="133" r="7" style="fill:#222"/>`,
+    // Ball
+    `<circle cx="200" cy="145" r="68" style="fill:#4a90d9"/><path d="M134 130 Q200 165 266 130" style="fill:none;stroke:#fff;stroke-width:14"/><circle cx="178" cy="112" r="10" style="fill:#fff;opacity:.6"/>`,
+    // Auto
+    `<path d="M140 150 L162 110 L240 110 L266 150 Z" style="fill:#2f9e6e"/><rect x="112" y="145" width="180" height="46" rx="14" style="fill:#2f9e6e"/><rect x="170" y="119" width="30" height="26" style="fill:#cfe6ff"/><rect x="208" y="119" width="28" height="26" style="fill:#cfe6ff"/>
+     <circle cx="152" cy="192" r="22" style="fill:#333"/><circle cx="252" cy="192" r="22" style="fill:#333"/><circle cx="152" cy="192" r="8" style="fill:#ddd"/><circle cx="252" cy="192" r="8" style="fill:#ddd"/>`,
+    // Kopfhörer
+    `<path d="M136 160 C136 60 264 60 264 160" style="fill:none;stroke:#b86bd6;stroke-width:16"/><rect x="118" y="142" width="38" height="70" rx="17" style="fill:#b86bd6"/><rect x="244" y="142" width="38" height="70" rx="17" style="fill:#b86bd6"/>`
+  ];
+  let surprise = Math.floor(Math.random() * SURPRISES.length);
+
+  function setupGift() {
+    count = 0;
+    surprise = (surprise + 1) % SURPRISES.length;
+    svg.innerHTML = `
+      <g class="xmas-toy" style="fill:#a8713f;opacity:0">${SURPRISES[surprise]}</g>
+      <g class="xmas-box">
+        <rect x="110" y="140" width="180" height="140" style="fill:#c9a06a"/>
+        <g class="xmas-paper xmas-move">
+          <rect x="110" y="140" width="180" height="140" style="fill:#c0392b"/>
+          ${[[135, 165], [262, 180], [148, 238], [252, 250], [165, 200], [240, 215]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" style="fill:#fff;opacity:.55"/>`).join("")}
+        </g>
+      </g>
+      <g class="xmas-lid xmas-move"><rect x="98" y="112" width="204" height="34" rx="4" style="fill:#d64541"/></g>
+      <g class="xmas-ribbon xmas-move" style="fill:#f2b134">
+        <rect x="185" y="112" width="30" height="168"/>
+        <path d="M200 112 C150 52 108 102 200 112 C292 102 250 52 200 112 Z"/>
+      </g>`;
+  }
+
+  function move(selector, transform, opacity) {
+    const el = svg.querySelector(selector);
+    el.style.transform = transform;
+    el.style.opacity = opacity;
+  }
+
+  function pressGift() {
+    if (count >= 3) { setupGift(); bell(0); return; }
+    count++;
+    busy = true;
+    if (count === 1) {                       // Schleife löst sich
+      play("syn-papier", { rate: 1.5, volume: 0.45, reverb: 0.15 });
+      bell(2, 0.2, 0.4);
+      move(".xmas-ribbon", "translate(150px, 140px) rotate(35deg)", 0);
+    } else if (count === 2) {                // Papier reißt ab
+      play("syn-papier", { volume: 0.8, reverb: 0.15 });
+      move(".xmas-paper", "translate(-190px, 70px) rotate(-25deg)", 0);
+    } else {                                 // Deckel springt auf
+      play("syn-plopp-2", { volume: 0.8, reverb: 0.3 });
+      move(".xmas-lid", "translate(130px, -150px) rotate(40deg)", 0);
+      later(() => {
+        move(".xmas-box", "translateY(80px)", 0);
+        move(".xmas-toy", "translateY(10px) scale(1.1)", 1);
+        jingle();
+        play("applaus", { start: 0.5, volume: 0.35, duration: 2.5, reverb: 0.2 });
+        sparkle(svg.querySelector(".xmas-toy"), 60, "#ffd54a");
+      }, 450);
+    }
+    later(() => { busy = false; }, count === 3 ? 2000 : 900);
+  }
+
   /* ---------- Schneekugel ---------- */
 
   const R = 108;
@@ -218,8 +287,8 @@ function createXmasGame(variant) {
     later(() => { busy = false; }, 1200);
   }
 
-  const setup = { baum: setupTree, kranz: setupWreath, kugel: setupGlobe };
-  const press = { baum: pressTree, kranz: pressWreath, kugel: pressGlobe };
+  const setup = { baum: setupTree, kranz: setupWreath, kugel: setupGlobe, geschenk: setupGift };
+  const press = { baum: pressTree, kranz: pressWreath, kugel: pressGlobe, geschenk: pressGift };
 
   return {
     start(stageElement) {

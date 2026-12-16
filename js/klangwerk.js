@@ -151,6 +151,21 @@ function buildSynth(ctx) {
     return buffer;
   }
 
+  /* Geschenkpapier: kurze helle Knister, dichter in der Mitte jedes Zuges */
+  buffers["syn-papier"] = make(1.3, data => {
+    let level = 0, last = 0;
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sr;
+      const pull = Math.max(0, Math.sin(Math.PI * t / 0.6)) * (t < 0.6 ? 1 : 0) +
+                   Math.max(0, Math.sin(Math.PI * (t - 0.65) / 0.65)) * (t > 0.65 ? 1 : 0);
+      if (Math.random() < pull * 220 / sr) level = 0.3 + Math.random() * 0.7;
+      level *= Math.exp(-1 / (0.006 * sr));
+      const x = Math.random() * 2 - 1;
+      data[i] = (x - last) * (level + pull * 0.07);
+      last = x;
+    }
+  });
+
   buffers["syn-wind"] = wind();
   buffers["syn-schale"] = bowl(196);
   [523.25, 587.33, 659.25, 783.99].forEach((f, i) => { buffers["syn-glocke-" + (i + 1)] = bell(f); });
