@@ -18,6 +18,23 @@ function createStoryGame(collection) {
   let kernRing = null;
   let kernTimer = null;
 
+  /* Sperre: Solange die Seite noch vorgelesen wird, zählt kein Tasterdruck.
+     Sie endet, wenn die Stimme fertig ist – spätestens nach 90 Sekunden, falls ein Gerät das Ende nicht meldet. */
+  let speaking = false;
+  let speakingTimer = null;
+
+  function lockWhileSpeaking() {
+    speaking = true;
+    clearTimeout(speakingTimer);
+    speakingTimer = setTimeout(() => { speaking = false; }, 90000);
+  }
+
+  function unlock(token) {
+    if (token !== pageToken) return;
+    speaking = false;
+    clearTimeout(speakingTimer);
+  }
+
   /* Kernsatz: Nach dem Vorlesen wartet die App. Ein ruhiger Ring pulsiert, und nach
      der eingestellten Zeit erinnert ein leiser Glockenton – bis der Taster gedrückt wird. */
   function clearKern() {
@@ -120,13 +137,19 @@ function createStoryGame(collection) {
 
     // Geräusch zuerst, die Stimme setzt kurz danach ein
     const soundDone = data.sound ? startPageSound(data) : Promise.resolve(0);
+    const willSpeak = Boolean(data.audio || (data.text && settings.speech));
+    if (willSpeak || data.video) lockWhileSpeaking(); else unlock(token);
 
     if (data.video) {
       stopVoice();
       const video = page.querySelector("video");
       video.play().catch(() => {});
       // Nach dem Video noch die Aufnahme bzw. den Text, falls vorhanden
-      video.onended = () => { if (current === page && (data.audio || data.text)) sayPage(data); };
+      video.onended = () => {
+        if (current !== page || token !== pageToken) return;
+        if (data.audio || data.text) Promise.resolve(sayPage(data)).then(() => unlock(token));
+        else unlock(token);
+      };
     } else {
       soundDone.then(duration => {
         const wait = duration ? Math.min(duration, 4) * 550 : 0;
@@ -134,6 +157,7 @@ function createStoryGame(collection) {
         speechTimer = setTimeout(() => {
           if (current !== page || token !== pageToken) return;
           Promise.resolve(sayPage(data)).then(() => {
+            unlock(token);
             if (data.kern && token === pageToken) startKernWait();
           });
         }, wait);
@@ -172,7 +196,10 @@ function createStoryGame(collection) {
     },
 
     press() {
-      if (busy || pages.length === 0) return;
+      if (pages.length === 0) return;
+      // Es wird noch vorgelesen: Druck zählt nicht (gelber Punkt, kein Geräusch)
+      if (speaking) { flashPressDot("ignored"); return; }
+      if (busy) return;
       busy = true;
       setTimeout(() => { busy = false; }, 500);
 
@@ -193,6 +220,8 @@ function createStoryGame(collection) {
 
     stop() {
       clearTimeout(speechTimer);
+      clearTimeout(speakingTimer);
+      speaking = false;
       pageToken++;
       clearKern();
       stopVoice();
