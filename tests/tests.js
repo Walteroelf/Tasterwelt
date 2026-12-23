@@ -107,6 +107,16 @@ const tests = {
     }
     same(run("__urls"), [], "Aufrufe"); same(await run(`dataUrlToBlob("data:text/plain;base64,QUI=").then(b => b.text())`), "AB", "normale Datei");
     same(await run("dataUrlToBlob(null)"), null, "leer");
+  },
+  "10a Aufdecken bleibt gesperrt, solange vorgelesen wird": async () => {
+    run(`window.sayPage = () => new Promise(r => { window.__fertig = r; }); settings.tiles = "1"; startGame(createRevealGame(BUILTIN_COLLECTIONS[0]), { title: "A", kind: "A" }); gamePress();`);
+    const frei = () => run(`Boolean(stage.querySelector(".reveal-tile.gone"))`);
+    await wait(5600); run("gamePress()"); same([frei(), run("activeMeta.presses")], [true, 1], "nach 5,6 Sekunden");
+    run("__fertig()"); await wait(20); run("gamePress()"); same(frei(), false, "nach dem Vorlesen kommt das nächste Bild");
+  },
+  "10b Unterbrochenes Vorlesen gibt das Aufdecken frei": async () => {
+    run(`window.Audio = class { play() { return Promise.resolve(); } pause() {} }; settings.tiles = "1"; startGame(createRevealGame(BUILTIN_COLLECTIONS[0])); gamePress();`);
+    await wait(1500); await hide(); run("gamePress()"); same(run(`Boolean(stage.querySelector(".reveal-tile.gone"))`), false, "nächstes Bild");
   }
 };
 

@@ -18,5 +18,6 @@
 7. „Abbrechen“ im Editor fragt nach, wenn etwas geändert wurde – sonst nicht.
 8. Jede Aufnahme darf 30 Sekunden dauern, auch die zweite.
 9. Eine Import-Datei mit Internetadresse wird abgelehnt, ohne die Adresse aufzurufen.
+10. Beim Aufdecken zählt kein Druck, solange noch vorgelesen wird, auch bei langen Texten. Nach einer Unterbrechung geht es weiter.
 
 Tests: `tests/index.html` über einen lokalen Webserver im Browser öffnen (testet in einem eigenen Rahmen; nur lokal ausführen, legt kurz ein „Testkind“ an).
