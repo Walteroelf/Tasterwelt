@@ -97,8 +97,8 @@ Auf der Startseite lässt sich ein **Kind** wählen („Kinder verwalten“: nur
 
 - Merkmale zum Antippen: Blick zugewandt, Lächeln, Lautiert, Atmung ruhiger, Drückt selbst, Mit Hilfe, Wartet gespannt, Spannung steigt, Wendet sich ab, Unruhe
 - Eindruck: Lief gut / Mittel / Schwierig, dazu eine Notiz
-- Die **Zahl der Drücke** und die **Dauer** trägt die App selbst ein
-- **Verlauf** pro Kind: Liste mit Überblick, **Drucken** (für Förderplan und Gespräche) und **Als Datei sichern**
+- Die **Zahl der Drücke** (nur solche, die etwas bewirkt haben) und die **Dauer** trägt die App selbst ein
+- **Verlauf** pro Kind: Liste mit Überblick, **Drucken** (für Förderplan und Gespräche) und **Als Datei sichern** (wieder einlesen unter „Kinder verwalten“ → **Sicherung einlesen**)
 
 Ohne Kind („Ohne Kind – keine Beobachtung“) fragt die App nichts. Die Daten bleiben nur auf diesem Gerät; Einträge und Kinder lassen sich löschen.
 

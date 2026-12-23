@@ -60,6 +60,16 @@ function createStoryGame(collection) {
     kernTimer = setTimeout(remind, seconds * 1000);
   }
 
+  /* Kommt die App aus dem Hintergrund zurück, läuft ein angehaltenes Video weiter –
+     sonst käme sein Ende nie und der Taster bliebe gesperrt */
+  function resumeVideo() {
+    if (document.hidden || !speaking || !current) return;
+    const video = current.querySelector("video");
+    if (!video || !video.paused || video.ended) return;
+    const token = pageToken;
+    video.play().catch(() => unlock(token));
+  }
+
   function showElement(element) {
     element.classList.add("story-page", "enter");
     stage.appendChild(element);
@@ -189,6 +199,7 @@ function createStoryGame(collection) {
   return {
     start(stageElement) {
       stage = stageElement;
+      document.addEventListener("visibilitychange", resumeVideo);
       progress = document.createElement("div");
       progress.className = "story-progress";
       stage.appendChild(progress);
@@ -196,10 +207,9 @@ function createStoryGame(collection) {
     },
 
     press() {
-      if (pages.length === 0) return;
-      // Es wird noch vorgelesen: Druck zählt nicht (gelber Punkt, kein Geräusch)
-      if (speaking) { flashPressDot("ignored"); return; }
-      if (busy) return;
+      if (pages.length === 0) return false;
+      // Es wird noch vorgelesen: Druck zählt nicht (gedämpfter Punkt, kein Geräusch)
+      if (speaking || busy) return false;
       busy = true;
       setTimeout(() => { busy = false; }, 500);
 
@@ -219,6 +229,7 @@ function createStoryGame(collection) {
     release() {},
 
     stop() {
+      document.removeEventListener("visibilitychange", resumeVideo);
       clearTimeout(speechTimer);
       clearTimeout(speakingTimer);
       speaking = false;

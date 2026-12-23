@@ -21,6 +21,7 @@ let master = null;
 let reverbSend = null;
 let punchBus = null;
 let currentVoiceAudio = null;
+let finishVoice = null;      // meldet das Ende der laufenden Stimme – auch wenn sie unterbrochen wird
 
 const buffers = {};
 let loading = null;
@@ -125,7 +126,8 @@ function unlockAudio() {
 function play(name, { start = 0, rate = 1, volume = 1, reverb = 0.3, offset = 0, duration = null, fadeIn = 0, loop = false, bus = "master" } = {}) {
   const ctx = settings.sounds ? getAudio() : null;
   const buffer = typeof name === "string" ? buffers[name] : name;
-  if (!ctx || !buffer) return { stop() {} };
+  // Im Hintergrund nie einen Ton starten
+  if (!ctx || !buffer || document.hidden) return { stop() {}, kill() {} };
 
   const t = ctx.currentTime + start;
   const source = ctx.createBufferSource();
@@ -476,19 +478,22 @@ function speakDevice(text) {
   return new Promise(resolve => {
     if (!("speechSynthesis" in window)) return resolve();
 
-    speechSynthesis.cancel();
+    stopVoice();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = "de-DE";
     const voice = deviceVoice();
     if (voice) utterance.voice = voice;
     utterance.rate = Number(settings.rate) || 0.9;
 
-    // Falls "end" nie kommt (kommt unter iOS manchmal vor)
-    const fallback = setTimeout(resolve, 1500 + text.length * 120);
-    utterance.onend = utterance.onerror = () => {
+    const done = () => {
       clearTimeout(fallback);
+      if (finishVoice === done) finishVoice = null;
       resolve();
     };
+    // Falls "end" nie kommt (kommt unter iOS manchmal vor)
+    const fallback = setTimeout(done, 1500 + text.length * 120);
+    utterance.onend = utterance.onerror = done;
+    finishVoice = done;
 
     speechSynthesis.speak(utterance);
   });
@@ -501,8 +506,13 @@ function playUrl(url, rate = 1) {
     audio.preservesPitch = true;
     audio.playbackRate = rate;
     currentVoiceAudio = audio;
-    audio.onended = audio.onerror = () => resolve();
-    audio.play().catch(() => resolve());
+    const done = () => {
+      if (finishVoice === done) finishVoice = null;
+      resolve();
+    };
+    finishVoice = done;
+    audio.onended = audio.onerror = done;
+    audio.play().catch(done);
   });
 }
 
@@ -532,4 +542,5 @@ function stopVoice() {
     currentVoiceAudio.pause();
     currentVoiceAudio = null;
   }
+  if (finishVoice) finishVoice();
 }

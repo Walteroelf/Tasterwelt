@@ -116,7 +116,7 @@ function createRevealGame(collection) {
     },
 
     press() {
-      if (busy || pages.length === 0) return;
+      if (busy || pages.length === 0) return false;
 
       if (state === "covered") {
         removeTile();

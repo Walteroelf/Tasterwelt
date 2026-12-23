@@ -6,7 +6,7 @@
   und bei jeder neuen Version erhöht werden – dann lädt der Browser die neue Fassung.
 */
 
-const VERSION = "24";
+const VERSION = "25";
 const APP_CACHE = "tasterwelt-app-" + VERSION;
 const MEDIA_CACHE = "tasterwelt-medien";
 
@@ -88,11 +88,20 @@ self.addEventListener("fetch", event => {
   // Seite selbst: zuerst aus dem Netz (für Updates), ohne Netz aus dem Speicher.
   // Bei sehr langsamer Verbindung nach 4 Sekunden die gespeicherte Fassung.
   if (request.mode === "navigate") {
+    // Andere Seiten im selben Ordner (z. B. README, Tests) gehören nicht zur App
+    const page = url.pathname.slice(new URL("./", self.location.href).pathname.length);
+    if (page !== "" && page !== "index.html") {
+      event.respondWith(fetch(request));
+      return;
+    }
+
     const timeout = new Promise((resolve, reject) => setTimeout(() => reject(new Error("Zeitüberschreitung")), 4000));
 
     event.respondWith(
       Promise.race([fetch(request.url, { cache: "no-cache", credentials: "same-origin" }), timeout])
         .then(response => {
+          // Fehlerseite (Störung beim Anbieter): nie speichern, lieber die gespeicherte App zeigen
+          if (!response.ok) throw new Error("Antwort " + response.status);
           const copy = response.clone();
           caches.open(APP_CACHE).then(cache => cache.put("index.html", copy));
           return response;

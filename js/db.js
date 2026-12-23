@@ -54,6 +54,13 @@ function createId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
+/* Den Browser bitten, die Daten dauerhaft zu behalten (sonst darf er sie bei Platzmangel löschen) */
+function keepStorage() {
+  try {
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+  } catch (error) { /* nicht unterstützt */ }
+}
+
 async function getOwnCollections() {
   try {
     const db = await openDatabase();
@@ -66,6 +73,7 @@ async function getOwnCollections() {
 }
 
 async function saveCollection(collection) {
+  keepStorage();
   const db = await openDatabase();
   const transaction = db.transaction("collections", "readwrite");
   transaction.objectStore("collections").put(collection);
@@ -96,6 +104,7 @@ async function getKids() {
 }
 
 async function saveKid(kid) {
+  keepStorage();
   const db = await openDatabase();
   return requestToPromise(db.transaction("kids", "readwrite").objectStore("kids").put(kid));
 }
@@ -112,6 +121,7 @@ async function getLogs(kidId) {
 }
 
 async function saveLog(log) {
+  keepStorage();
   const db = await openDatabase();
   return requestToPromise(db.transaction("logs", "readwrite").objectStore("logs").put(log));
 }

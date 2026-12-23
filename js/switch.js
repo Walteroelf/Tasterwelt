@@ -69,9 +69,13 @@ function fireSwitch() {
     flashPressDot("ignored");
     return;
   }
+  // Ein Druck ohne Wirkung (es wird noch vorgelesen) startet die Sperrzeit nicht neu
+  if (!gamePress()) {
+    flashPressDot("ignored");
+    return;
+  }
   lastFire = now;
   flashPressDot("ok");
-  gamePress();
 }
 
 /* ---------- Tastatur (= Taster) ---------- */

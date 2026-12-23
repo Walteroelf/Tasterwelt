@@ -261,7 +261,7 @@ function createBuildGame(variant) {
     },
 
     press() {
-      if (busy) return;
+      if (busy) return false;
       press[variant]();
     },
 

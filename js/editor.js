@@ -31,6 +31,22 @@ let videoTarget = null;
 let sfxTarget = null;
 let recorder = null;
 let recordingPage = null;
+let recordingTimer = null;
+let savedState = null;      // Stand beim Öffnen – für die Frage „Änderungen verwerfen?“
+
+const PAGE_FIELDS = ["text", "svg", "image", "audio", "video", "sound", "soundBg", "sfx", "kern"];
+
+function rememberState() {
+  savedState = { name: draft.name, pages: draft.pages.map(p => ({ ...p })) };
+}
+
+function hasChanges() {
+  if (!draft || !savedState) return false;
+  if (recordingPage || collectionNameInput.value !== savedState.name) return true;
+  if (draft.pages.length !== savedState.pages.length) return true;
+  return draft.pages.some((page, i) => page.id !== savedState.pages[i].id ||
+    PAGE_FIELDS.some(field => (page[field] || null) !== (savedState.pages[i][field] || null)));
+}
 
 function newPage(fields = {}) {
   return { id: createId(), text: "", svg: null, image: null, audio: null, video: null, sound: null, soundBg: false, sfx: null, kern: false, ...fields };
@@ -58,7 +74,13 @@ function openEditor(collection) {
       if (!page.imageUrl) return;
       const url = page.imageUrl;
       page.imageUrl = null;
-      fetch(url).then(r => r.blob()).then(blob => { page.image = blob; renderPageRows(); }).catch(() => {});
+      fetch(url).then(r => r.blob()).then(blob => {
+        page.image = blob;
+        // Das nachgeladene Bild ist keine Änderung der Lehrkraft
+        const saved = savedState && savedState.pages.find(p => p.id === page.id);
+        if (saved) saved.image = blob;
+        if (draft && draft.pages.includes(page)) renderPageRows();
+      }).catch(() => {});
     });
   } else {
     draft = { ...collection, pages: collection.pages.map(p => ({ ...p })) };
@@ -67,6 +89,7 @@ function openEditor(collection) {
   }
 
   collectionNameInput.value = draft.name;
+  rememberState();
   editorError.textContent = "";
   multiPhotoInput.value = "";
   exportButton.classList.toggle("hidden", draftIsNew);
@@ -372,15 +395,19 @@ async function startRecording(page) {
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     const chunks = [];
-    recorder = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    const current = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+    recorder = current;
     recordingPage = page;
 
     recorder.ondataavailable = event => { if (event.data.size > 0) chunks.push(event.data); };
     recorder.onstop = () => {
       stream.getTracks().forEach(track => track.stop());
-      if (chunks.length > 0) page.audio = new Blob(chunks, { type: recorder.mimeType || type || "audio/mp4" });
-      recorder = null;
-      recordingPage = null;
+      if (chunks.length > 0) page.audio = new Blob(chunks, { type: current.mimeType || type || "audio/mp4" });
+      if (recorder === current) {
+        clearTimeout(recordingTimer);
+        recorder = null;
+        recordingPage = null;
+      }
       if (draft) renderPageRows();
     };
 
@@ -389,7 +416,8 @@ async function startRecording(page) {
     renderPageRows();
 
     // Nicht endlos aufnehmen
-    setTimeout(() => { if (recordingPage === page) stopRecording(); }, MAX_RECORDING_MS);
+    clearTimeout(recordingTimer);
+    recordingTimer = setTimeout(stopRecording, MAX_RECORDING_MS);
   } catch (error) {
     recordingPage = null;
     editorError.textContent = "Kein Zugriff auf das Mikrofon. Bitte in den Einstellungen des iPads erlauben.";
@@ -398,6 +426,7 @@ async function startRecording(page) {
 }
 
 function stopRecording() {
+  clearTimeout(recordingTimer);
   if (recorder && recorder.state !== "inactive") recorder.stop();
 }
 
@@ -434,7 +463,10 @@ document.getElementById("saveCollectionButton").addEventListener("click", async 
   }
 });
 
-document.getElementById("cancelEditButton").addEventListener("click", closeEditor);
+document.getElementById("cancelEditButton").addEventListener("click", () => {
+  if (hasChanges() && !confirm("Änderungen verwerfen? Sie sind noch nicht gespeichert.")) return;
+  closeEditor();
+});
 
 deleteButton.addEventListener("click", async () => {
   if (!confirm("Sammlung „" + draft.name + "“ wirklich löschen? Das lässt sich nicht rückgängig machen.")) return;
@@ -456,6 +488,8 @@ function blobToDataUrl(blob) {
 
 async function dataUrlToBlob(dataUrl) {
   if (!dataUrl) return null;
+  // Nur Inhalte aus der Datei selbst – nie eine Internetadresse aufrufen
+  if (typeof dataUrl !== "string" || !dataUrl.startsWith("data:")) throw new Error("Fremde Adresse in der Datei");
   const response = await fetch(dataUrl);
   return response.blob();
 }

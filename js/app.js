@@ -299,13 +299,15 @@ function backToHome() {
   if (meta && typeof askObservation === "function") askObservation(meta);
 }
 
-/* Wird von switch.js aufgerufen, wenn ein Druck zählt (nach der Sperrzeit) */
+/* Wird von switch.js aufgerufen, wenn die Sperrzeit vorbei ist. Antwort: Hat der Druck etwas bewirkt?
+   (Ein Baustein meldet false, solange er noch vorliest oder ein Ereignis läuft.) */
 function gamePress() {
-  if (!activeGame) return;
+  if (!activeGame) return false;
   reminder.classList.add("hidden");
   restartReminder();
+  if (activeGame.press() === false) return false;
   if (activeMeta) activeMeta.presses++;
-  activeGame.press();
+  return true;
 }
 
 function gameRelease() {

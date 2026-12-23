@@ -31,10 +31,18 @@ function createXmasGame(variant) {
   let busy = false;
   let raf = null;
   const timers = [];
+  let sounds = [];
+
+  /* Klänge merken, damit beim Verlassen nichts weiterspielt (z. B. die Spieluhr) */
+  function sound(name, options) {
+    const handle = play(name, options);
+    sounds = [...sounds.slice(-40), handle];
+    return handle;
+  }
 
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const add = (parent, tag, attrs) => parent.appendChild(svgEl(tag, attrs));
-  const bell = (i, start = 0, volume = 0.6) => play("syn-glocke-" + (i % 4 + 1), { start, volume, reverb: 0.4 });
+  const bell = (i, start = 0, volume = 0.6) => sound("syn-glocke-" + (i % 4 + 1), { start, volume, reverb: 0.4 });
   const jingle = () => [0, 1, 2, 3].forEach(i => bell(i, i * 0.22));
 
   function sparkle(element, amount, color) {
@@ -107,7 +115,7 @@ function createXmasGame(variant) {
   }
 
   function pressWreath() {
-    if (count >= 4) { setupWreath(); play("luft", { rate: 0.8, volume: 0.4, reverb: 0.3 }); return; }
+    if (count >= 4) { setupWreath(); sound("luft", { rate: 0.8, volume: 0.4, reverb: 0.3 }); return; }
 
     const [x, y] = CANDLES[count];
     const flame = add(svg, "g", { class: "xmas-pop" });
@@ -121,7 +129,7 @@ function createXmasGame(variant) {
     if (count < 4) return;
 
     busy = true;
-    later(() => { play("syn-schale", { volume: 0.7, reverb: 0.5 }); jingle(); }, 800);
+    later(() => { sound("syn-schale", { volume: 0.7, reverb: 0.5 }); jingle(); }, 800);
     later(() => { busy = false; }, 2500);
   }
 
@@ -171,20 +179,20 @@ function createXmasGame(variant) {
     count++;
     busy = true;
     if (count === 1) {                       // Schleife löst sich
-      play("syn-papier", { rate: 1.5, volume: 0.45, reverb: 0.15 });
+      sound("syn-papier", { rate: 1.5, volume: 0.45, reverb: 0.15 });
       bell(2, 0.2, 0.4);
       move(".xmas-ribbon", "translate(150px, 140px) rotate(35deg)", 0);
     } else if (count === 2) {                // Papier reißt ab
-      play("syn-papier", { volume: 0.8, reverb: 0.15 });
+      sound("syn-papier", { volume: 0.8, reverb: 0.15 });
       move(".xmas-paper", "translate(-190px, 70px) rotate(-25deg)", 0);
     } else {                                 // Deckel springt auf
-      play("syn-plopp-2", { volume: 0.8, reverb: 0.3 });
+      sound("syn-plopp-2", { volume: 0.8, reverb: 0.3 });
       move(".xmas-lid", "translate(130px, -150px) rotate(40deg)", 0);
       later(() => {
         move(".xmas-box", "translateY(80px)", 0);
         move(".xmas-toy", "translateY(10px) scale(1.1)", 1);
         jingle();
-        play("applaus", { start: 0.5, volume: 0.35, duration: 2.5, reverb: 0.2 });
+        sound("applaus", { start: 0.5, volume: 0.35, duration: 2.5, reverb: 0.2 });
         sparkle(svg.querySelector(".xmas-toy"), 60, "#ffd54a");
       }, 450);
     }
@@ -207,7 +215,7 @@ function createXmasGame(variant) {
     tunePlaying = true;
     let at = 0.3;
     TUNE.forEach(([freq, beats]) => {
-      play("syn-glocke-1", { start: at, rate: freq * 2 / 523.25, volume: 0.45, reverb: 0.45 });
+      sound("syn-glocke-1", { start: at, rate: freq * 2 / 523.25, volume: 0.45, reverb: 0.45 });
       at += beats * 0.42;
     });
     later(() => { tunePlaying = false; }, at * 1000 + 500);
@@ -281,7 +289,7 @@ function createXmasGame(variant) {
     house.classList.remove("xmas-shake");
     house.getBoundingClientRect();
     house.classList.add("xmas-shake");
-    play("luft", { rate: 1.4, volume: 0.3, reverb: 0.4 });
+    sound("luft", { rate: 1.4, volume: 0.3, reverb: 0.4 });
     playTune();
     busy = true;
     later(() => { busy = false; }, 1200);
@@ -302,7 +310,8 @@ function createXmasGame(variant) {
     },
 
     press() {
-      if (!busy) press[variant]();
+      if (busy) return false;
+      press[variant]();
     },
 
     release() {},
@@ -310,6 +319,8 @@ function createXmasGame(variant) {
     stop() {
       timers.forEach(clearTimeout);
       cancelAnimationFrame(raf);
+      sounds.forEach(handle => handle.stop(0.3));
+      sounds = [];
     }
   };
 }

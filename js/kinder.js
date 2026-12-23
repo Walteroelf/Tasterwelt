@@ -172,8 +172,27 @@ async function openKidManager() {
   row.appendChild(button("Hinzufügen", add, "primary"));
   kidModal.appendChild(row);
 
+  const file = el("input", "hidden");
+  file.type = "file";
+  file.accept = ".json,application/json";
+  file.addEventListener("change", async () => {
+    if (!file.files[0]) return;
+    try {
+      const result = await importHistory(await file.files[0].text());
+      if (!result) return;
+      await renderKidBar();
+      openKidManager();
+      alert(result.count + " Beobachtungen für „" + result.name + "“ eingelesen.");
+    } catch (error) {
+      alert("Diese Datei konnte nicht eingelesen werden. Bitte eine Datei wählen, die im Verlauf mit „Als Datei sichern“ gespeichert wurde.");
+    }
+  });
+  kidModal.appendChild(file);
+  kidModal.appendChild(el("p", "hint", "Bitte Beobachtungen regelmäßig sichern (Verlauf → „Als Datei sichern“) und die App vom Home-Bildschirm benutzen. In Safari allein kann das iPad die Daten löschen, wenn die App länger nicht geöffnet wird."));
+
   const actions = el("div", "button-row modal-actions");
   actions.appendChild(button("Fertig", () => closeModal(kidScreen), "primary"));
+  actions.appendChild(button("Sicherung einlesen", () => { file.value = ""; file.click(); }));
   kidModal.appendChild(actions);
 
   openModal(kidScreen);
@@ -353,6 +372,39 @@ function saveHistory(kid, logs) {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
+}
+
+/* Gesicherte Datei wieder einlesen. Gibt es das Kind schon, kommen die Beobachtungen dazu;
+   gleiche Einträge werden nicht verdoppelt. Antwort: { name, count } oder null (abgebrochen). */
+async function importHistory(text) {
+  const data = JSON.parse(text);
+  const name = data && typeof data.kid === "string" ? data.kid.trim().slice(0, 40) : "";
+  if (!data || data.app !== "tasterwelt-beobachtung" || !name || !Array.isArray(data.logs)) throw new Error("Keine Beobachtungs-Datei");
+
+  const known = (await getKids()).find(k => k.name === name);
+  if (known && !confirm("„" + name + "“ gibt es schon. Die Beobachtungen aus der Datei dort hinzufügen?")) return null;
+
+  const kid = known || { id: createId(), name, createdAt: Date.now() };
+  const others = new Set((await getLogs()).filter(log => log.kidId !== kid.id).map(log => log.id));
+  const number = value => Math.max(0, Math.round(Number(value)) || 0);
+
+  const logs = data.logs.filter(log => log && typeof log === "object").map(log => ({
+    // Eine Nummer, die schon zu einem anderen Kind gehört, wird nicht überschrieben
+    id: typeof log.id === "string" && log.id && !others.has(log.id) ? log.id : createId(),
+    kidId: kid.id,
+    at: number(log.at) || Date.now(),
+    title: String(log.title || "Übung"),
+    kind: String(log.kind || ""),
+    presses: number(log.presses),
+    seconds: number(log.seconds),
+    tags: Array.isArray(log.tags) ? log.tags.filter(tag => typeof tag === "string") : [],
+    rating: OBS_RATINGS.some(r => r[0] === log.rating) ? log.rating : "",
+    note: String(log.note || "")
+  }));
+
+  if (!known) await saveKid(kid);
+  for (const log of logs) await saveLog(log);
+  return { name, count: logs.length };
 }
 
 renderKidBar();
