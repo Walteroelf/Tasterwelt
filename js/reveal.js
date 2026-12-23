@@ -21,6 +21,7 @@ function createRevealGame(collection) {
   let state = "covered";   // covered → revealed → nächstes Bild
   let busy = false;
   let videoLayer = null;
+  let speakingTimer = null;
   const timers = [];
 
   function later(fn, ms) {
@@ -90,9 +91,14 @@ function createRevealGame(collection) {
         busy = false;
       }, 1000);
     } else {
-      later(() => sayPage(page).then(() => { busy = false; }), 600);
-      // Nicht ewig sperren, falls die Sprache hängt
-      later(() => { busy = false; }, 4000);
+      // Gesperrt, bis der Text zu Ende vorgelesen ist – spätestens nach 90 Sekunden,
+      // falls ein Gerät das Ende nicht meldet
+      const unlock = () => {
+        clearTimeout(speakingTimer);
+        busy = false;
+      };
+      speakingTimer = setTimeout(unlock, 90000);
+      later(() => sayPage(page).then(unlock), 600);
     }
   }
 
@@ -131,6 +137,7 @@ function createRevealGame(collection) {
 
     stop() {
       timers.forEach(clearTimeout);
+      clearTimeout(speakingTimer);
       stopVoice();
       stopVideo();
     }
